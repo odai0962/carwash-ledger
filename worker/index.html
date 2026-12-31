@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex"><meta name="referrer" content="no-referrer"><title>تسجيل السيارات</title><link rel="icon" href="../assets/logo.svg">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Readex+Pro:wght@600;700&display=swap"><link rel="stylesheet" href="../assets/core.css">
+<style>
+body{background:#f2f4f6}.w{width:min(100% - 28px,640px);margin:auto;padding-bottom:150px}.hd{display:flex;align-items:center;gap:12px;padding:14px 0}.hd .logo.im{box-shadow:none}.hd div{line-height:1.35}.hd b{font-weight:700;font-size:18px;display:block}.hd small{color:var(--mute);font-size:14.5px}.hd .btn{margin-inline-start:auto}
+.q{font-size:18px;font-weight:600;margin:16px 0 10px}.g3{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.g2{display:grid;grid-template-columns:1fr 1fr;gap:10px}.t{background:#fff;border-radius:18px;min-height:112px;padding:12px 8px;display:grid;place-items:center;align-content:center;gap:8px;font-weight:600;font-size:18px;box-shadow:0 0 0 1px var(--line);color:#4a525c;line-height:1.35}.t.sv{min-height:92px;color:var(--ink);gap:2px}.t span{font-weight:500;color:var(--mute);font-size:16px}.t[aria-pressed=true]{background:var(--brand);color:var(--on);box-shadow:none;--wc:var(--brand)}.t[aria-pressed=true] span{color:inherit}.t:active{transform:scale(.98)}
+.pl{margin-top:14px}.pl input{font-size:18px!important;min-height:54px!important;text-align:center}.ft{position:fixed;inset:auto 0 0;background:#fff;border-top:1px solid var(--line);padding:12px 14px calc(12px + env(safe-area-inset-bottom));z-index:5}.ft .btn{width:min(100%,612px);margin:auto;display:flex;min-height:64px;font-size:21px;border-radius:17px}.ft .btn:disabled{background:#d9dde2;color:#6a727c;opacity:1}
+.mine{margin-top:26px;background:#fff;border-radius:18px;box-shadow:0 0 0 1px var(--line);overflow:hidden}.mine>div{display:flex;gap:12px;align-items:center;padding:10px 16px;border-bottom:1px solid var(--line)}.mine>div:last-child{border:0}.mine p{flex:1;line-height:1.45}.mine small{color:var(--mute);display:block}
+.ok{position:fixed;inset:0;z-index:20;background:#0f7a56;color:#fff;display:grid;place-items:center;align-content:center;gap:14px;text-align:center;animation:pp .16s}.ok .ic{width:96px;height:96px}.ok b{font:700 34px "Readex Pro"}.ok span{font-size:19px}@keyframes pp{from{opacity:0}}
+.nm{min-height:100dvh;display:grid;align-content:center;gap:14px;padding:30px 0}.nm h1{font-size:28px}.nm .t{min-height:92px;font-size:21px}
+</style></head><body><div id="root"><div class="boot" role="status" aria-label="بيفتح"><i></i></div></div>
+<script src="../assets/core.js"></script><script src="../data.js"></script>
+<script>
+(async()=>{
+const R=$('#root'),demo=new URLSearchParams(location.search).has('demo'),h=location.hash.slice(1).match(/^(\w{12})\.([\w-]{22})$/);if(h){const o=await kv.get(APP+':wk');if(o?.id!=h[1]||o.w!=h[2])await kv.set(APP+':wk',{id:h[1],w:h[2],dev:o?.dev||uid()});history.replaceState(null,'',location.pathname)}
+const me=demo?null:await kv.get(APP+':wk');
+if(!me&&!demo){R.innerHTML=`<div class="empty" style="min-height:96vh;align-content:center">${ic('lock')}<b>افتح الرابط اللي بعتلك ياه صاحب المحل</b><p>شاشة تسجيل السيارات بتشتغل من رابط المحل أو كوده بس.</p></div>`;return}
+const S=new Shop(APP,me?.id,norm(SEED),norm);let crew=demo?CREW:[],key,tag,z=0,L=[],v=0,D=day(),off=false;const pick=new Set,P=()=>APP+':'+me.id+':w:'+D,topic=()=>`l/${tag}/${D}/${me.dev}`;let who=demo?null:me.who;
+if(me){await S.load();key=await crewKey(me.w);tag=await crewTag(me.w);crew=await kv.get(APP+':'+me.id+':crew')||[];await today();
+ S.extra['c/']=async(t,m)=>{if(t!=tag)return;const d=await unseal(key,'c|'+m.v,m).catch(()=>0);if(!d)return;off=!!d.off;crew=d.workers||[];await kv.set(APP+':'+me.id+':crew',crew);draw()};
+ S.on(k=>{if(k=='pub')draw();if(k=='state'&&S.state!='off')st()});S.connect(['p','i/+','c/'+tag]);if(L.length||v)push()}
+async function today(){D=day();const d=me&&await kv.get(P());L=d?.L||[];v=d?.v||0}
+async function push(){if(!me)return;const m={v,...await seal(key,topic()+'|'+v,L)};S.send(topic(),JSON.stringify(m))}
+async function save(){v=Math.max(Date.now(),v+1);if(me){await kv.set(P(),{L,v});await push()}}
+const st=()=>{const e=$('#s');if(e)e.textContent=demo?'شاشة تجربة، ما بتنحفظ':S.state=='live'?'':S.state=='save'?'بينبعت…':'بدون نت، محفوظ عالجهاز'};
+const sv=()=>S.pub.sv.filter(s=>s.on),C=()=>sv().filter(s=>pick.has(s.id)),tot=()=>C().reduce((n,s)=>n+s.p[z],0),mine=()=>L.filter(x=>x.w==who);
+function draw(){const b=S.pub.brand;applyBrand(b,S);document.title=`${b.name} | تسجيل`;const w=crew.find(x=>x.id==who),pv=$('#pl')?.value||'';
+ if(off){R.innerHTML=`<div class="empty" style="min-height:96vh;align-content:center">${ic('lock')}<b>هالرابط توقّف</b><p>اطلب الرابط الجديد من صاحب المحل.</p></div>`;return}
+ if(!w){R.innerHTML=`<div class="w nm">${logo(b,S,'xl')}<h1>مين إنت؟</h1>${crew.length?`<div class="g2">${crew.map(x=>`<button class="t" data-w="${esc(x.id)}">${esc(x.n)}</button>`).join('')}</div>`:`<p class="mute">بيجيب أسماء العمال، لحظة…</p>`}</div>`;return}
+ R.innerHTML=`<div class="w"><header class="hd">${logo(b,S)}<div><b>${esc(w.n)}</b><small>${mine().length?cars(mine().length)+' اليوم':'يلا نبلّش'} <span id="s"></span></small></div><button class="btn ghost sm" id="sw">${ic('users',17)}بدّل</button></header>
+ <h2 class="q">حجم السيارة</h2><div class="g3">${SIZES.map((s,i)=>`<button class="t" data-z="${i}" aria-pressed="${i==z}">${carIc(i,34)}${s[0]}</button>`).join('')}</div>
+ <h2 class="q">شو عملتلها؟</h2><div class="g2">${sv().map(s=>`<button class="t sv" data-s="${s.id}" aria-pressed="${pick.has(s.id)}">${esc(s.n)}<span>${jod(s.p[z])}</span></button>`).join('')}</div>
+ <label class="pl">رقم اللوحة (اختياري)<input id="pl" inputmode="numeric" dir="ltr" maxlength="12" autocomplete="off" value="${esc(pv)}"></label>
+ ${mine().length?`<div class="mine">${[...mine()].reverse().map(x=>`<div><p>${x.s.map(esc).join(' + ')}<small>${SIZES[x.z][0]}، ${ftime(x.t)}${x.pl?`، <bdi>${esc(x.pl)}</bdi>`:''}</small></p><button class="icb" data-x="${x.id}" aria-label="احذف التسجيل">${ic('trash',19)}</button></div>`).join('')}</div>`:''}</div>
+ <div class="ft"><button class="btn" id="go" ${C().length?'':'disabled'}>${C().length?`سجّل السيارة، ${jod(tot())} د.أ`:'اختار شو عملتلها'}</button></div>`;st()}
+R.addEventListener('click',async e=>{const g=s=>e.target.closest(s);let x;if(x=g('[data-w]')){who=x.dataset.w;if(me)await kv.set(APP+':wk',{...me,who});draw();scrollTo(0,0)}else if(g('#sw')){who=null;draw()}
+ else if(x=g('[data-z]')){z=+x.dataset.z;draw()}else if(x=g('[data-s]')){const i=x.dataset.s;pick.has(i)?pick.delete(i):pick.add(i);draw()}
+ else if(x=g('[data-x]')){const i=x.dataset.x;if(await ask('تحذف هالسيارة؟','بتنشال من حساب اليوم.','احذف',1)){L=L.filter(y=>y.id!=i);await save();draw()}}
+ else if(g('#go')&&C().length){if(D!=day())await today();L.push({id:uid(),t:Date.now(),w:who,z,s:C().map(s=>s.n),p:tot(),pl:$('#pl').value.trim()});pick.clear();z=0;$('#pl').value='';const o=document.createElement('div');o.className='ok';o.setAttribute('role','status');o.innerHTML=`${ic('check')}<b>انسجّلت</b><span>${cars(mine().length)} اليوم</span>`;document.body.append(o);setTimeout(()=>o.remove(),950);navigator.vibrate?.(60);await save();draw();scrollTo(0,0)}});
+document.addEventListener('visibilitychange',async()=>{if(!document.hidden&&D!=day()){await today();draw()}});draw();
+})()
+</script></body></html>
